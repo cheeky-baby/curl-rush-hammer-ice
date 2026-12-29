@@ -1,5 +1,6 @@
 'use strict';
-/* Match flow: ends, hammer, delivery, screenshot presets, main loop. */
+/* Match flow: ends, hammer, delivery, screenshot presets (?shot=2 sweep, ?shot=3 score,
+   ?shot=4 final-end hammer), main loop. Screenshot presets only set up a scene; play is identical. */
 function resetMatch() {
   endNo = 1; score = { red: 0, blue: 0 }; hammer = 'blue';
   winner = null; endHistory = []; paused = false; demo = false;

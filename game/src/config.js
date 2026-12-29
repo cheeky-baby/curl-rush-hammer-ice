@@ -30,10 +30,11 @@ let difficulty = 2, paused = false, muted = false, demo = true;
 function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
 function setMsg(s) { msg.textContent = s; }
 function updateHud() {
-  hud.textContent = 'END ' + endNo + '/' + ENDS + '   🔨 HAMMER: ' + hammer.toUpperCase() +
+  const text = 'END ' + endNo + '/' + ENDS + '   🔨 HAMMER: ' + hammer.toUpperCase() +
     '   SCORE  RED ' + score.red + ' — ' + score.blue + ' BLUE' +
     '   Stones R ' + (PER_END - thrown.red) + ' · B ' + (PER_END - thrown.blue) +
     '   ICE ' + ice.label + countingLabel();
+  if (hud.textContent !== text) hud.textContent = text;
 }
 function countingStone() {
   const inHouse = stones.filter(s => s.alive && dist(s, house) <= house.r + STONE_R * 0.4)

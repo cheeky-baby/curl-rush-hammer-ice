@@ -21,13 +21,18 @@ function aiPlan() {
 }
 function aiThrow() {
   const plan = aiPlan();
-  const err = [0.035, 0.012, 0.004][difficulty - 1];
+  const err = [0.055, 0.02, 0.004][difficulty - 1];
   const spin = Math.random() < 0.5 ? -1 : 1;
-  const angle = Math.atan2(plan.ty - hack.y, plan.tx - hack.x) - spin * 0.105 + (Math.random() - 0.5) * 2 * err;
   const d = Math.hypot(plan.tx - hack.x, plan.ty - hack.y);
   let speed = Math.sqrt(2 * iceFriction() * d);
   if (plan.call === 'takeout') speed *= 1.28;
   if (plan.call === 'guard') speed *= 0.99;
+  /* Curl only bites as the stone slows: a takeout at full weight barely
+     bends, so full draw compensation would miss the target stone wide.
+     Scale the compensation down as delivery speed rises (calibrated:
+     draw ~305 needs the full 0.105, takeout ~390 needs almost none). */
+  const curlComp = 0.105 * Math.max(0, Math.min(1, (420 - speed) / 115));
+  const angle = Math.atan2(plan.ty - hack.y, plan.tx - hack.x) - spin * curlComp + (Math.random() - 0.5) * 2 * err;
   speed *= 0.985 + Math.random() * [0.05, 0.03, 0.016][difficulty - 1];
   setMsg('Blue calls ' + plan.call.toUpperCase() + '…');
   throwStone('blue', angle, speed, spin);

@@ -63,6 +63,7 @@ if (shot === '3') {
   demo = false; state = 'between'; power = 0;
   lastScore = 'RED scores 2 in end 6!'; score = { red: 7, blue: 4 };
   stones = []; seedHouseStones(); seedBrushTrail(); updateHud();
+  setTimeout(() => { if (state === 'between') startEnd(); }, 2600);
 }
 if (shot === '4') {
   demo = false; endNo = 8; score = { red: 6, blue: 6 }; hammer = 'red';
@@ -77,9 +78,9 @@ function frame(now) {
   const dt = Math.min(0.033, (now - lastFrame) / 1000);
   lastFrame = now;
   if (!paused) stepPhysics(dt);
+  if (state === 'slide') updateHud(); /* live counting label follows the stones */
   draw();
-  document.getElementById('restart').onclick = resetMatch;
-requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 }
 document.getElementById('restart').onclick = resetMatch;
 requestAnimationFrame(frame);

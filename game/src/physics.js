@@ -12,7 +12,7 @@ function isSweeping(s) {
   return s === moving && s.team === 'red' && (keys.Shift || keys[' ']);
 }
 function stepPhysics(dt) {
-  if (aiTimer > 0) { aiTimer--; if (aiTimer === 0 && state === 'aim' && turn === 'blue') aiThrow(); }
+  if (aiTimer > 0) { aiTimer -= dt * 60; if (aiTimer <= 0 && state === 'aim' && turn === 'blue') aiThrow(); }
   if (charging && state === 'aim' && turn === 'red') power = Math.min(1, power + dt * 0.75);
   let anyMoving = false;
   for (const s of stones) {

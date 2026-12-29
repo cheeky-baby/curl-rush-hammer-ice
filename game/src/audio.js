@@ -5,6 +5,7 @@ function rinkTone(freq, dur, type, gain) {
   if (muted) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator(), vol = audioCtx.createGain();
     osc.type = type || 'sine'; osc.frequency.value = freq;
     vol.gain.setValueAtTime(gain || 0.06, audioCtx.currentTime);

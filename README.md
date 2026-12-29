@@ -1,2 +1,21 @@
-# curl-rush-hammer-ice
-website冰壶bounty
+# Curl Rush: Hammer Ice
+
+![make.fun](https://make.fun/badge/best-curling-game-20261228-2125.svg)
+![rank](https://make.fun/badge/best-curling-game-20261228-2125/cheeky-baby/curl-rush-hammer-ice/rank.svg)
+![reward](https://make.fun/badge/best-curling-game-20261228-2125/cheeky-baby/curl-rush-hammer-ice/reward.svg)
+
+[Bounty](https://make.fun/bounty/best-curling-game-20261228-2125)
+
+A complete top-down curling game in the browser: call guard / draw / takeout,
+set the weight, pick the curl, sweep to carry the stone and steer its bend,
+elastic take-outs, hog-line removal, an AI skip that guards its counter,
+takes out yours and plays the hammer, 8 ends with end-by-end scoreboard,
+hammer and last-stone advantage, sound, pause and three AI levels.
+
+Source is split by job under `game/src/`: `config.js` (sheet and match state),
+`physics.js` (friction, late curl, sweeping, collisions, scoring),
+`ai.js` (the blue skip's shot calls), `render.js` (pebbled sheet, house,
+stones, sweepers, scoreboard), `input.js`, `audio.js`, `main.js`.
+
+Open `game/index.html` in a desktop browser, or `node serve.ts`.
+AI assistance disclosure: built with AI assistance, human-directed. MIT license.

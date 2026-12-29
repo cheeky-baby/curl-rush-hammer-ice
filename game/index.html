@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Curl Rush: Hammer Ice — a complete curling game</title>
+<link rel="stylesheet" href="style.css"></head><body><div id="wrap">
+<header>
+  <h1>CURL RUSH <span>HAMMER ICE</span></h1>
+  <div id="hud" aria-label="End, hammer and score"></div>
+</header>
+<canvas id="c" width="1280" height="560"></canvas>
+<div id="bar">
+  <div id="shots">
+    <button data-shot="guard">GUARD</button>
+    <button data-shot="draw" class="on">DRAW</button>
+    <button data-shot="takeout">TAKEOUT</button>
+  </div>
+  <div>Mouse aim • Hold mouse/Space: weight, release to throw • A/D curl &amp; steer • Hold Shift: sweep • 1/2/3 AI level • P pause • M sound • R restart</div>
+  <div id="msg"></div>
+  <button id="restart">Restart match</button>
+</div>
+</div>
+<script src="src/config.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/physics.js"></script>
+<script src="src/ai.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/main.js"></script>
+</body></html>

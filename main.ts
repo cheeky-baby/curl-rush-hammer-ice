@@ -4,9 +4,8 @@
 // game/src/, no library and no network request). This program hands it in: it
 // copies game/ and screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored make.fun
-// library. Screenshots (first by name is the cover) live in screenshots/ and are
-// also embedded in shots-data.ts so the output is complete even when the repo
-// travelled through a UTF-8-only channel.
+// library. Screenshots (first by name is the cover) live in screenshots/ as
+// real JPEG files and are copied as they are.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -16,7 +15,6 @@ import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHOTS } from './shots-data.ts';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
@@ -27,9 +25,6 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
-// Materialise the embedded screenshots (see shots-data.ts): guarantees real JPEGs
-// in the output even when the repo was pushed through a UTF-8-only channel.
-for (const [name, b64] of Object.entries(SHOTS)) writeFileSync(join(out, 'screenshots', name), Buffer.from(b64, 'base64'));
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game

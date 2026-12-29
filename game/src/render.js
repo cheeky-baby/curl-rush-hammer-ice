@@ -29,7 +29,9 @@ function drawSheet() {
   ctx.strokeStyle = 'rgba(40,90,160,.5)'; ctx.lineWidth = 3;
   line(sheet.x, house.y, sheet.x + sheet.w, house.y);
   ctx.fillStyle = '#33475b'; ctx.fillRect(hack.x - 26, hack.y - 34, 10, 68);
-  ctx.fillStyle = '#7a1f2b'; ctx.font = 'bold 13px Verdana'; ctx.fillText('HOG LINE', HOG_X - 34, sheet.y + 18);
+  /* Label sits below the scoreboard box so it is never covered by it. */
+  ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(HOG_X + 6, sheet.y + 98, 76, 20, 6); ctx.fill();
+  ctx.fillStyle = '#7a1f2b'; ctx.font = 'bold 13px Verdana'; ctx.fillText('HOG LINE', HOG_X + 12, sheet.y + 112);
   ring(house.r, '#2f6fb4'); ring(house.r * 0.72, '#ffffff');
   ring(house.r * 0.46, '#d63a3a'); ring(house.r * 0.2, '#ffffff'); ring(9, '#d63a3a');
   ctx.fillStyle = '#17324d'; ctx.font = 'bold 13px Verdana';

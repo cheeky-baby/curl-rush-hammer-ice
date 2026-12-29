@@ -39,7 +39,7 @@ function stepPhysics(dt) {
         x: s.x + 26 + Math.random() * 18, y: s.y - 24 + Math.random() * 48,
         vx: 40 + Math.random() * 60, vy: (Math.random() - 0.5) * 50, life: 0.5 });
     }
-    if (s.x > sheet.x + sheet.w + 30 || s.y < sheet.y - 10 || s.y > sheet.y + sheet.h + 10)
+    if (s.x > house.x + house.r + STONE_R || s.y < sheet.y - 10 || s.y > sheet.y + sheet.h + 10) /* fully past the back line: removed */
       s.alive = false;
   }
   collideStones();

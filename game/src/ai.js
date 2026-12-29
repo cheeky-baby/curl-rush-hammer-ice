@@ -30,8 +30,8 @@ function aiThrow() {
   /* Curl only bites as the stone slows: a takeout at full weight barely
      bends, so full draw compensation would miss the target stone wide.
      Scale the compensation down as delivery speed rises (calibrated:
-     draw ~305 needs the full 0.105, takeout ~390 needs almost none). */
-  const curlComp = 0.105 * Math.max(0, Math.min(1, (420 - speed) / 115));
+     draw ~305 needs ~0.125, takeout ~390 needs ~0.013 (measured bend curve 2026-12-29), takeout ~390 needs almost none). */
+  const curlComp = 0.125 * Math.max(0, Math.min(1, (400 - speed) / 95));
   const angle = Math.atan2(plan.ty - hack.y, plan.tx - hack.x) - spin * curlComp + (Math.random() - 0.5) * 2 * err;
   speed *= 0.985 + Math.random() * [0.05, 0.03, 0.016][difficulty - 1];
   setMsg('Blue calls ' + plan.call.toUpperCase() + '…');

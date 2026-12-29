@@ -54,7 +54,7 @@ function drawAimGuide() {
   drawStone({ team: 'red', x: hack.x, y: hack.y, angle: 0 });
   const call = SHOT_CALLS[shotCall], spd = call.min + power * (call.max - call.min);
   const land = Math.min(1150, spd * spd / (2 * iceFriction()));
-  const lx = hack.x + Math.cos(ang) * land, ly = hack.y + Math.sin(ang) * land + curl * land * 0.11;
+  const lx = hack.x + Math.cos(ang) * land, ly = hack.y + Math.sin(ang) * land + curl * land * 0.13;
   ctx.strokeStyle = '#d63a3a'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(lx, ly, 17, 0, 7); ctx.stroke();
   line(lx - 24, ly, lx + 24, ly); line(lx, ly - 24, lx, ly + 24);

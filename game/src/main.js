@@ -16,7 +16,7 @@ function startEnd() {
   updateHud(); maybeAI();
 }
 function throwStone(team, angle, speed, spin) {
-  if (demo) { stones = []; trail = []; demo = false; }
+  if (demo) demo = false; /* cover scene is a real end-6 position: play the last stones out */
   const s = addStone(team, hack.x, hack.y,
     Math.cos(angle) * speed, Math.sin(angle) * speed, spin);
   thrown[team]++; moving = s; state = 'slide';

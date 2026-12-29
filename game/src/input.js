@@ -29,6 +29,7 @@ window.addEventListener('keydown', e => {
   if (e.key === 'q' || e.key === 'Q') setShotCall('guard');
   if (e.key === 'w' || e.key === 'W') setShotCall('draw');
   if (e.key === 'e' || e.key === 'E') setShotCall('takeout');
+  if (e.key === 'f' || e.key === 'F') setShotCall('freeze');
   if (e.key === ' ' && state === 'aim' && turn === 'red' && !charging) {
     charging = true; power = 0; e.preventDefault();
   }
@@ -49,4 +50,17 @@ window.addEventListener('keyup', e => {
 });
 document.querySelectorAll('#shots button').forEach(b =>
   b.addEventListener('click', () => setShotCall(b.dataset.shot)));
-document.getElementById('restart').onclick = resetMatch;
+
+/* Touch: drag to aim, hold to charge, release to throw. */
+function touchPos(t) {
+  const r = cv.getBoundingClientRect();
+  mouse.x = (t.clientX - r.left) * W / r.width;
+  mouse.y = (t.clientY - r.top) * H / r.height;
+}
+cv.addEventListener('touchstart', e => {
+  touchPos(e.touches[0]);
+  if (state === 'aim' && turn === 'red') { charging = true; power = 0; }
+  e.preventDefault();
+}, { passive: false });
+cv.addEventListener('touchmove', e => { touchPos(e.touches[0]); e.preventDefault(); }, { passive: false });
+cv.addEventListener('touchend', e => { e.preventDefault(); releaseThrow(); }, { passive: false });

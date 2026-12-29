@@ -10,6 +10,7 @@ function startEnd() {
   thrown = { red: 0, blue: 0 };
   turn = hammer === 'red' ? 'blue' : 'red';
   state = 'aim'; power = 0; lastScore = '';
+  ice = ICE_CONDITIONS[(endNo - 1) % ICE_CONDITIONS.length];
   setMsg(turn === 'red' ? 'Your throw — aim for the button.' : 'Blue throws first this end.');
   updateHud(); maybeAI();
 }
@@ -76,6 +77,8 @@ function frame(now) {
   lastFrame = now;
   if (!paused) stepPhysics(dt);
   draw();
-  requestAnimationFrame(frame);
+  document.getElementById('restart').onclick = resetMatch;
+requestAnimationFrame(frame);
 }
+document.getElementById('restart').onclick = resetMatch;
 requestAnimationFrame(frame);

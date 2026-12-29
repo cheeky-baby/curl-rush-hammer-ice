@@ -21,14 +21,15 @@ function aiPlan() {
 }
 function aiThrow() {
   const plan = aiPlan();
-  const err = [0.045, 0.018, 0.007][difficulty - 1];
-  const angle = Math.atan2(plan.ty - hack.y, plan.tx - hack.x) + (Math.random() - 0.5) * 2 * err;
+  const err = [0.035, 0.012, 0.004][difficulty - 1];
+  const spin = Math.random() < 0.5 ? -1 : 1;
+  const angle = Math.atan2(plan.ty - hack.y, plan.tx - hack.x) - spin * 0.105 + (Math.random() - 0.5) * 2 * err;
   const d = Math.hypot(plan.tx - hack.x, plan.ty - hack.y);
-  let speed = Math.sqrt(2 * ICE_FRICTION * d);
+  let speed = Math.sqrt(2 * iceFriction() * d);
   if (plan.call === 'takeout') speed *= 1.28;
   if (plan.call === 'guard') speed *= 0.99;
-  speed *= 0.97 + Math.random() * 0.07;
+  speed *= 0.985 + Math.random() * [0.05, 0.03, 0.016][difficulty - 1];
   setMsg('Blue calls ' + plan.call.toUpperCase() + '…');
-  throwStone('blue', angle, speed, Math.random() < 0.5 ? -1 : 1);
+  throwStone('blue', angle, speed, spin);
 }
 function maybeAI() { if (state === 'aim' && turn === 'blue' && !winner) aiTimer = 55; }

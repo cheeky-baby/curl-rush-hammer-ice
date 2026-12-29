@@ -8,10 +8,17 @@ const house = { x: 1035, y: 280, r: 118 };
 const hack = { x: 190, y: 280 };
 const HOG_X = 430, STONE_R = 21, ENDS = 8, PER_END = 4;
 const ICE_FRICTION = 55, SWEPT_FRICTION = 24;
+/* Ice changes every end: keen ice runs long, heavy ice dies early. */
+const ICE_CONDITIONS = [
+  { label: 'KEEN', friction: 46 }, { label: 'STANDARD', friction: 55 },
+  { label: 'HEAVY', friction: 64 }, { label: 'STANDARD', friction: 55 }];
+let ice = ICE_CONDITIONS[1];
+function iceFriction() { return ice.friction; }
 const SHOT_CALLS = {
   guard:   { label: 'GUARD',   min: 210, max: 430, hint: 'Park a guard in front of the house.' },
   draw:    { label: 'DRAW',    min: 240, max: 540, hint: 'Draw to the button — weight is everything.' },
-  takeout: { label: 'TAKEOUT', min: 380, max: 640, hint: 'Hit it hard and roll out of trouble.' }
+  takeout: { label: 'TAKEOUT', min: 380, max: 640, hint: 'Hit it hard and roll out of trouble.' },
+  freeze:  { label: 'FREEZE',  min: 260, max: 520, hint: 'Freeze onto their counter — steal the shot stone.' }
 };
 let stones = [], trail = [], particles = [], state = 'aim';
 let mouse = { x: 980, y: 250, down: false }, keys = {};
@@ -25,10 +32,25 @@ function setMsg(s) { msg.textContent = s; }
 function updateHud() {
   hud.textContent = 'END ' + endNo + '/' + ENDS + '   🔨 HAMMER: ' + hammer.toUpperCase() +
     '   SCORE  RED ' + score.red + ' — ' + score.blue + ' BLUE' +
-    '   Stones R ' + (PER_END - thrown.red) + ' · B ' + (PER_END - thrown.blue);
+    '   Stones R ' + (PER_END - thrown.red) + ' · B ' + (PER_END - thrown.blue) +
+    '   ICE ' + ice.label + countingLabel();
 }
 function countingStone() {
   const inHouse = stones.filter(s => s.alive && dist(s, house) <= house.r + STONE_R * 0.4)
     .sort((a, b) => dist(a, house) - dist(b, house));
   return inHouse[0] || null;
+}
+
+/* Live count: who is scoring right now, and by how many. */
+function liveCount() {
+  const inHouse = stones.filter(s => s.alive && dist(s, house) <= house.r + STONE_R * 0.4)
+    .sort((a, b) => dist(a, house) - dist(b, house));
+  if (!inHouse.length) return { team: null, pts: 0, stones: [] };
+  const team = inHouse[0].team, scoring = [];
+  for (const s of inHouse) { if (s.team === team) scoring.push(s); else break; }
+  return { team, pts: scoring.length, stones: scoring };
+}
+function countingLabel() {
+  const c = liveCount();
+  return c.team ? '   COUNTING ' + c.team.toUpperCase() + ' +' + c.pts : '   COUNTING —';
 }

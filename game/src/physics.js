@@ -21,13 +21,13 @@ function stepPhysics(dt) {
     if (speed < 2) { s.vx = s.vy = 0; continue; }
     anyMoving = true;
     const sweeping = isSweeping(s);
-    const friction = sweeping ? SWEPT_FRICTION : ICE_FRICTION;
+    const friction = sweeping ? Math.min(SWEPT_FRICTION, iceFriction()) : iceFriction();
     const next = Math.max(0, speed - friction * dt), k = next / speed;
     s.vx *= k; s.vy *= k;
     /* Curl bites late: lateral drift grows as the stone slows.
        Sweeping holds the line straighter; A/D steers while sweeping. */
     const steer = sweeping ? ((keys.d || keys.D) ? 1 : (keys.a || keys.A) ? -1 : 0) : 0;
-    const bend = (s.spin * (sweeping ? 2.2 : 9) + steer * 14) *
+    const bend = (s.spin * (sweeping ? 1.0 : 3.4) + steer * 6) *
       (1 - Math.min(1, next / 420)) * dt;
     const px = -s.vy / (speed || 1), py = s.vx / (speed || 1);
     s.vx += px * bend * 8; s.vy += py * bend * 8;
@@ -77,26 +77,4 @@ function finishThrow() {
   if (!msg.textContent.startsWith('Hogged'))
     setMsg(turn === 'red' ? 'Your throw — call the shot.' : 'Blue to throw…');
   updateHud(); maybeAI();
-}
-function scoreEnd() {
-  const inHouse = stones.filter(s => s.alive && dist(s, house) <= house.r + STONE_R * 0.4)
-    .sort((a, b) => dist(a, house) - dist(b, house));
-  let pts = 0, team = null;
-  if (inHouse.length) {
-    team = inHouse[0].team;
-    for (const s of inHouse) { if (s.team === team) pts++; else break; }
-    score[team] += pts; hammer = team === 'red' ? 'blue' : 'red';
-  }
-  endHistory.push(team ? { team, pts } : { team: 'blank', pts: 0 });
-  if (team) scoreSound(team);
-  lastScore = team ? team.toUpperCase() + ' scores ' + pts + ' in end ' + endNo + '!'
-                   : 'Blank end ' + endNo + ' — hammer stays.';
-  if (endNo >= ENDS) {
-    winner = score.red === score.blue ? 'DRAW' : (score.red > score.blue ? 'RED WINS' : 'BLUE WINS');
-    state = 'over'; setMsg(winner + ' — press R to play again.');
-  } else {
-    endNo++; state = 'between'; setMsg(lastScore + ' Next end starting…');
-    setTimeout(() => { if (state === 'between') startEnd(); }, 2600);
-  }
-  updateHud();
 }

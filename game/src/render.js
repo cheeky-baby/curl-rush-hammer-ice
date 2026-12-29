@@ -51,7 +51,7 @@ function drawAimGuide() {
   ctx.stroke(); ctx.restore();
   drawStone({ team: 'red', x: hack.x, y: hack.y, angle: 0 });
   const call = SHOT_CALLS[shotCall], spd = call.min + power * (call.max - call.min);
-  const land = Math.min(1150, spd * spd / (2 * ICE_FRICTION));
+  const land = Math.min(1150, spd * spd / (2 * iceFriction()));
   const lx = hack.x + Math.cos(ang) * land, ly = hack.y + Math.sin(ang) * land + curl * land * 0.11;
   ctx.strokeStyle = '#d63a3a'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.arc(lx, ly, 17, 0, 7); ctx.stroke();
@@ -112,6 +112,11 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   drawSheet(); drawBrushTrail(); drawAimGuide();
   for (const s of stones) if (s.alive) drawStone(s);
+  /* Gold halo on the stones that are counting right now. */
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4;
+  for (const s of liveCount().stones) {
+    ctx.beginPath(); ctx.arc(s.x, s.y, STONE_R + 5, 0, 7); ctx.stroke();
+  }
   for (const p of particles) {
     ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, p.life * 1.6) + ')';
     ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, 7); ctx.fill();

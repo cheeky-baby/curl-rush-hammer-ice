@@ -21,19 +21,22 @@ function stepPhysics(dt) {
     if (speed < 2) { s.vx = s.vy = 0; continue; }
     anyMoving = true;
     const sweeping = isSweeping(s);
-    const friction = sweeping ? Math.min(SWEPT_FRICTION, iceFriction()) : iceFriction();
+    const riding = onLane(s);
+    const friction = (sweeping ? Math.min(SWEPT_FRICTION, iceFriction()) : iceFriction()) * (riding ? 0.9 : 1);
     const next = Math.max(0, speed - friction * dt), k = next / speed;
     s.vx *= k; s.vy *= k;
     /* Curl bites late: lateral drift grows as the stone slows.
        Sweeping holds the line straighter; A/D steers while sweeping. */
     const steer = sweeping ? ((keys.d || keys.D) ? 1 : (keys.a || keys.A) ? -1 : 0) : 0;
-    const bend = (s.spin * (sweeping ? 1.0 : 3.4) + steer * 6) *
+    const bend = (s.spin * (sweeping ? 1.0 : 3.4) * (riding ? 0.75 : 1) + steer * 6) *
       (1 - Math.min(1, next / 420)) * dt;
     const px = -s.vy / (speed || 1), py = s.vx / (speed || 1);
     s.vx += px * bend * 8; s.vy += py * bend * 8;
     s.x += s.vx * dt; s.y += s.vy * dt; s.angle += s.spin * dt * 1.4;
     if (s === moving) {
       trail.push({ x: s.x, y: s.y, a: 0.55, sweep: sweeping });
+      if (sweeping && lane.length < 240 && (!lane.length || Math.hypot(s.x - lane[lane.length-1].x, s.y - lane[lane.length-1].y) > 18))
+        lane.push({ x: s.x + 30, y: s.y, a: 1 }); /* brush burnishes ahead of the stone */
       if (trail.length > 280) trail.shift();
       if (sweeping) for (let i = 0; i < 3; i++) particles.push({
         x: s.x + 26 + Math.random() * 18, y: s.y - 24 + Math.random() * 48,
@@ -71,6 +74,8 @@ function finishThrow() {
   if (moving && moving.alive && !moving.touched && moving.x < HOG_X) {
     moving.alive = false; setMsg('Hogged! Short of the hog line — stone removed.');
   }
+  lastTrail = trail.slice(); /* ghost of the last stone, for the next read */
+  for (const p of lane) p.a *= 0.82; lane = lane.filter(p => p.a > 0.18);
   moving = null;
   if (thrown.red >= PER_END && thrown.blue >= PER_END) return scoreEnd();
   turn = turn === 'red' ? 'blue' : 'red'; state = 'aim'; power = 0;

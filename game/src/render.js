@@ -21,7 +21,7 @@ function drawSheet() {
   ctx.fillText('★ CURL RUSH ARENA ★  HAMMER ICE  ★  EST. 2026  ★', 360, 38);
   ctx.fillStyle = '#9fd0ee'; ctx.font = 'bold 15px Verdana';
   ctx.fillText('RED = YOU', 92, 38); ctx.fillText('BLUE = AI SKIP · LV' + difficulty, 1030, 38);
-  ctx.fillStyle = '#ffd166'; ctx.fillText('SWEEP HARD — CARRY IT TO THE BUTTON', 430, 540);
+  ctx.fillStyle = '#ffd166'; ctx.fillText('SWEEP TO CUT A POLISHED LANE — THEN RIDE IT HOME', 430, 540);
   ctx.strokeStyle = '#2c6e9b'; ctx.lineWidth = 4; ctx.strokeRect(sheet.x, sheet.y, sheet.w, sheet.h);
   ctx.strokeStyle = 'rgba(200,40,40,.8)'; ctx.lineWidth = 6;
   line(HOG_X, sheet.y, HOG_X, sheet.y + sheet.h);
@@ -36,6 +36,47 @@ function drawSheet() {
   ring(house.r * 0.46, '#d63a3a'); ring(house.r * 0.2, '#ffffff'); ring(9, '#d63a3a');
   ctx.fillStyle = '#17324d'; ctx.font = 'bold 13px Verdana';
   ctx.fillText('HOUSE', house.x - 26, house.y - house.r - 8);
+}
+function drawLane() {
+  if (lane.length < 2) return;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [w, c] of [[34, 'rgba(0,210,255,.20)'], [18, 'rgba(0,225,255,.34)'], [6, 'rgba(190,250,255,.75)']]) {
+    ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath();
+    lane.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.stroke();
+  }
+  const mid = lane[Math.floor(lane.length * 0.45)];
+  ctx.fillStyle = 'rgba(6,60,90,.88)'; rr(mid.x - 72, mid.y - 52, 150, 24, 12); ctx.fill();
+  ctx.fillStyle = '#aef3ff'; ctx.font = 'bold 14px Verdana';
+  ctx.fillText('✦ POLISHED LANE', mid.x - 62, mid.y - 35);
+  ctx.restore();
+}
+function drawGhost() {
+  ctx.save(); ctx.setLineDash([3, 9]); ctx.strokeStyle = 'rgba(90,110,140,.55)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  lastTrail.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.stroke(); ctx.restore();
+}
+function drawMagnifier() {
+  const cx = 1128, cy = 428, r = 54, k = 0.22;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.clip();
+  ctx.fillStyle = '#e8f6fd'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  const ringAt = (rr2, c) => { ctx.fillStyle = c; ctx.beginPath();
+    ctx.arc(cx, cy, rr2 * k * 1.9, 0, 7); ctx.fill(); };
+  ringAt(house.r, '#2f6fb4'); ringAt(house.r * .72, '#fff');
+  ringAt(house.r * .46, '#d63a3a'); ringAt(house.r * .2, '#fff');
+  for (const s of stones) if (s.alive) {
+    ctx.fillStyle = s.team === 'red' ? '#d63a3a' : '#2f6fb4';
+    ctx.beginPath();
+    ctx.arc(cx + (s.x - house.x) * k * 1.9, cy + (s.y - house.y) * k * 1.9, 11, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#17324d'; ctx.font = 'bold 12px Verdana';
+  ctx.fillText('HOUSE ×2', cx - 34, cy - r - 8);
 }
 function drawBrushTrail() {
   for (const t of trail) {
@@ -112,7 +153,7 @@ function drawScoreboard() {
 }
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  drawSheet(); drawBrushTrail(); drawAimGuide();
+  drawSheet(); drawLane(); drawGhost(); drawBrushTrail(); drawAimGuide();
   for (const s of stones) if (s.alive) drawStone(s);
   /* Gold halo on the stones that are counting right now. */
   ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 4;
@@ -124,5 +165,5 @@ function draw() {
     ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, 7); ctx.fill();
   }
   if (state === 'slide' && moving && moving.team === 'red') drawSweepers(moving);
-  drawScoreboard();
+  drawMagnifier(); drawScoreboard();
 }

@@ -21,6 +21,16 @@ const SHOT_CALLS = {
   freeze:  { label: 'FREEZE',  min: 240, max: 380, hint: 'FREEZE — touch their counter and stop beside it.' }
 };
 let stones = [], trail = [], particles = [], state = 'aim';
+/* Original mechanic — the Polished Lane: sweeping burnishes a glowing lane
+   into the ice. Later stones riding it run ~10% freer and bend ~25% less,
+   so a swept line becomes a road both teams can borrow. It fades a little
+   after every throw and is re-cut fresh each end. */
+let lane = [], lastTrail = [];
+function onLane(s) {
+  if (Math.hypot(s.vx, s.vy) > 380) return false; /* takeout weight barely feels it */
+  for (const p of lane) if (p.a > 0.25 && Math.hypot(s.x - p.x, s.y - p.y) < 36) return true;
+  return false;
+}
 let mouse = { x: 980, y: 250, down: false }, keys = {};
 let power = 0, charging = false, curl = 1, shotCall = 'draw';
 let endNo = 1, score = { red: 0, blue: 0 }, hammer = 'blue';

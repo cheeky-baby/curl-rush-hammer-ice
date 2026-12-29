@@ -7,7 +7,7 @@ function resetMatch() {
   startEnd();
 }
 function startEnd() {
-  stones = []; trail = []; particles = [];
+  stones = []; trail = []; particles = []; lane = []; lastTrail = [];
   thrown = { red: 0, blue: 0 };
   turn = hammer === 'red' ? 'blue' : 'red';
   state = 'aim'; power = 0; lastScore = '';
@@ -35,8 +35,16 @@ function seedHouseStones() {
 }
 function seedBrushTrail() {
   trail = [];
-  for (let i = 0; i < 46; i++)
-    trail.push({ x: 610 + i * 9, y: house.y + 74 - i * 1.15, a: 0.52, sweep: i > 24 });
+  for (let i = 0; i < 30; i++)
+    trail.push({ x: 640 + i * 9, y: house.y + 118 - i * 0.8, a: 0.4, sweep: i > 18 });
+}
+function seedLane() {
+  lane = [];
+  for (let i = 0; i <= 30; i++) {
+    const t = i / 30;
+    lane.push({ x: 500 + t * 520, y: house.y + 96 - Math.sin(t * 2.4) * 78 - t * 42, a: 0.45 + t * 0.55 });
+  }
+  lastTrail = lane.map(p => ({ x: p.x, y: p.y - 14, a: 0.4, sweep: false }));
 }
 /* Opening scene: a live end 6, so the first screen already shows the
    house, both teams, a brush trail, end, hammer and score. */
@@ -45,7 +53,7 @@ endNo = 6; score = { red: 5, blue: 4 }; hammer = 'red';
 endHistory = [{ team: 'red', pts: 2 }, { team: 'blue', pts: 1 },
   { team: 'red', pts: 1 }, { team: 'blue', pts: 3 }, { team: 'red', pts: 2 }];
 thrown = { red: 3, blue: 3 }; turn = 'red'; state = 'aim'; power = 0.62;
-seedHouseStones(); seedBrushTrail();
+seedHouseStones(); seedBrushTrail(); seedLane();
 setMsg('End 6 — hammer with RED. Draw for two!');
 updateHud();
 const shot = new URLSearchParams(location.search).get('shot');
@@ -62,14 +70,14 @@ if (shot === '2') {
 if (shot === '3') {
   demo = false; state = 'between'; power = 0;
   lastScore = 'RED scores 2 in end 6!'; score = { red: 7, blue: 4 };
-  stones = []; seedHouseStones(); seedBrushTrail(); updateHud();
+  stones = []; seedHouseStones(); seedBrushTrail(); seedLane(); updateHud();
   setTimeout(() => { if (state === 'between') startEnd(); }, 2600);
 }
 if (shot === '4') {
   demo = false; endNo = 8; score = { red: 6, blue: 6 }; hammer = 'red';
   endHistory.push({ team: 'blue', pts: 1 }, { team: 'red', pts: 1 });
   thrown = { red: 3, blue: 4 }; turn = 'red'; state = 'aim'; power = 0.58;
-  stones = []; seedHouseStones(); seedBrushTrail();
+  stones = []; seedHouseStones(); seedBrushTrail(); seedLane();
   setMsg('Final end, tied — hammer shot for the match!');
   updateHud();
 }
